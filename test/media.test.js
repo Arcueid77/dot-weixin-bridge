@@ -66,6 +66,19 @@ test('encrypted image, SILK and file are read by the aligned private locator onl
   } finally { await provider.stop(); }
 });
 
+test('encrypted SILK supports text-only transcription windows after decryption',async()=>{
+  const silk=Buffer.from((await encode(Buffer.alloc(144000,3),24000)).data);
+  const {provider,message}=await fixture([{type:3,voice_item:{media:media(),encode_type:6}}],
+    async()=>new Response(encrypt(silk)));
+  try{
+    const part=await provider.readAttachment({message,attachmentIndex:0,range:{start_ms:1010,duration_ms:1000}});
+    assert.equal(part.mimeType,'audio/wav');assert.equal(part.data.length,48044);
+    assert.deepEqual(part.decodedWindow,{duration:1000,more:true});
+    const tail=await provider.readAttachment({message,attachmentIndex:0,range:{start_ms:2010,duration_ms:1000}});
+    assert.equal(tail.decodedWindow.more,false);assert.equal(tail.data.length,47564);
+  }finally{await provider.stop();}
+});
+
 test('corrupt SILK remains unavailable rather than claiming raw SILK is playable WAV', async () => {
   const {provider, message} = await fixture([{type: 3, voice_item: {media: media(), text: 'reference transcript'}}],
     async () => new Response(encrypt(Buffer.from('\x02#!SILK_V3\nnot a valid stream'))));

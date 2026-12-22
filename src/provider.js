@@ -3,6 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {MAX_MEDIA_BYTES, cdnUrl, mediaReference, decryptMedia, attachmentMime, validateMediaReply, safeMediaName} from './media.js';
 import {channel} from './channel.js';
 import {OutboundRejection} from '@dot-bridge/core/channels/outbound.js';
+import {decodeSilkWindow} from '@dot-bridge/core/audio/silk.js';
 
 const ORIGIN = 'https://ilinkai.weixin.qq.com';
 const MAX_RESPONSE = 2 * 1024 * 1024;
@@ -299,7 +300,7 @@ export function createProvider({credentials, state, onMessage, signal, fetch = g
       await request('sendtyping',{ilink_user_id:credentials.ownerId,typing_ticket:ticket.value,status:active?1:2},5000,{ephemeral:true});
     },
     validateMediaReply,
-    async readAttachment({message, attachmentIndex, forReply = false}) {
+    async readAttachment({message, attachmentIndex, forReply = false, range}) {
       const ref = message?.replyContext?.mediaRefs?.[attachmentIndex];
       const attachment = message?.attachments?.[attachmentIndex];
       if (!canAccess(message) || !Number.isInteger(attachmentIndex) || attachmentIndex < 0 || attachmentIndex >= 10 ||
@@ -316,6 +317,11 @@ export function createProvider({credentials, state, onMessage, signal, fetch = g
               (ref.md5 !== undefined && createHash('md5').update(data).digest('hex') !== ref.md5)) throw failure();
           let mimeType = attachmentMime(data, ref, attachment.name);
           if (mimeType === 'audio/silk') {
+            if(!forReply&&(range?.start_ms!==undefined||range?.duration_ms!==undefined)){
+              const {bytes,decodedWindow}=await decodeSilkWindow(data,range,decodeVoice);
+              data.fill(0);
+              return {data:bytes,mimeType:'audio/wav',decodedWindow};
+            }
             const wav = await decodeVoice(data);
             if(forReply){
               try{
