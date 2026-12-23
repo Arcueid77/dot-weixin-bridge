@@ -63,7 +63,9 @@ Use the unified entry to install persistent services and the aggregate router. R
 
 ## Use and maintain
 
-Send one normal owner message and verify one original-DM reply. Then exercise supported media. Each attachment is at most 5 MiB; private CDN references and decryption data stay on the backend. Common SILK voice decodes locally to WAV within two minutes. Native voice replies accept SILK or PCM16 mono WAV; WAV converts locally to SILK. Other recognized audio can be returned as a file.
+Verify one reply in the original private chat. Then try an image, voice note, file or MP4/WebM video. Attachments are limited to 5 MiB. Private CDN references and decryption data stay on the backend. Common SILK recordings decode locally to WAV. Check the provider transcript first. With local Whisper, call `get_weixin_attachment` with `start_ms=0` and continue with all fields in `next` and the original message and index. The default window is 15 seconds. SILK is decoded for at most 100 seconds per call.
+
+Native voice replies accept SILK or PCM16 mono WAV up to two minutes and 5 MiB. WAV converts locally to SILK. Other recognized audio can be sent as a file. With local eSpeak NG enabled, check `check_weixin_speech` before calling `reply_weixin_speech`.
 
 Complete answers are at most 20,000 characters. Above 3,800 native characters, the whole answer is delivered as `answer.txt`. One source selects one final text or media reply; media has no extra caption. The [README policy](../README.en.md#feedback-context-and-owner-commands) enables official typing, retained context and owner maintenance commands. Keep its group list empty.
 

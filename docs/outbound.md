@@ -1,7 +1,7 @@
 # 本人私聊主动发送与定时提醒
 
 仅向私有配置中已经绑定的本人微信私聊发送文字。管理员启用
-`DOT_BRIDGE_OUTBOUND=owner-text` 后，原 dot 可立即发送、保存、查询、修改和取消提醒。
+`DOT_BRIDGE_OUTBOUND=owner-text` 后，原 dot 可立即发送、保存、查询、修改、暂停、恢复和取消提醒。可选一次、每天、每周、周一至周五或固定间隔。
 每条最多 2,000 字符；重复提醒需提供时区与结束日期。共享 core 保存在原加密数据库，
 使用原存储密钥，并保留重启后的发送与去重状态。
 
@@ -25,6 +25,7 @@ Independent text and saved literal reminders target only the already paired owne
 private chat. Opt in with `DOT_BRIDGE_OUTBOUND=owner-text`, restart this backend
 and a compatible router, and refresh the original dot's tools. The shared core
 stores schedules in the original encrypted database with the original storage key.
+Schedules support one-time, daily, weekly, weekday and interval reminders, pause and resume.
 Messages are limited to 2000 characters. Recurring reminders need an IANA timezone
 and end date.
 

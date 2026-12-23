@@ -10,7 +10,7 @@
 
 回复可选择文字、图片、原生语音或文件。文字回答最多 20,000 字符；超过一条文字的 3,800 字符时，会把完整回答作为一份 `answer.txt` 文件回复，不截断或分成多次发送。附件回复不附带说明文字。
 
-原生语音接受已有的 SILK 或 PCM16 单声道 WAV，最长 2 分钟；WAV 在本机转成 SILK，其他音频可作为文件发送。收到的常见 SILK 语音会在本机转成 WAV；解码后的内容也受 5 MiB 限制。桥不会把文字合成为语音，能否播放或转写仍取决于共享语音组件与 dot 的支持情况。
+原生语音接受已有的 SILK 或 PCM16 单声道 WAV，最长 2 分钟；WAV 在本机转成 SILK，其他音频可作为文件发送。收到的常见 SILK 语音会在本机转成 WAV；解码后的内容也受 5 MiB 限制。Linux 上可分别启用本地语音合成与转写，先用 `check_weixin_speech` 核对合成环境。
 
 [配置与运行](docs/setup.md) · [统一安装入口](https://github.com/Arcueid77/dot-bridge) · [开发说明](docs/development.md)
 
@@ -18,11 +18,13 @@
 
 TXT、Markdown、JSON、CSV 等文本附件会提供可读的文字摘录，支持 UTF-8 和带标记的 UTF-16；过长时明确标记为截断，原文件仍可读取。PDF／Office 摘录复用受保护的 Linux 处理环境；原文件继续保留。
 
+长附件可用 `get_weixin_attachment` 续读。文本按 `text_offset` 读取，PDF 按页、Office 按 XML 部件读取。启用本地 Whisper 后，语音可按 `start_ms` 和 `duration_ms` 分段转写。保留原 `message_id` 和 `attachment_index`，将返回的 `next` 中的全部字段传给下一次调用。遇到授权过期或没有 `next` 时停止。
+
 运行主机可使用持续开机的 Linux 或 Windows 电脑，Linux 支持 systemd。macOS 尚未验证，欢迎试用并反馈。
 
 ## 定时消息
 
-支持已绑定本人私聊的主动文字和固定提醒，默认关闭。管理员批准后在私有环境文件中设置 `DOT_BRIDGE_OUTBOUND=owner-text`，重启本渠道与新版聚合器，并刷新原 dot 的工具目录。提醒保存在原加密数据库中，每条最多 2,000 字符，支持一次、每天、每周。
+支持已绑定本人私聊的主动文字和固定提醒，默认关闭。管理员批准后在私有环境文件中设置 `DOT_BRIDGE_OUTBOUND=owner-text`，重启本渠道与新版聚合器，并刷新原 dot 的工具目录。提醒保存在原加密数据库中，每条最多 2,000 字符，支持一次、每天、每周、工作日和固定间隔，可暂停与恢复。
 
 独立发送只用现有微信登录凭据，不读取或复用入站会话令牌。首次启用要用本人账号确认实际接收结果；平台明确拒绝时记录为 `rejected` 并暂停该安排，网络结果不明时记录为 `uncertain`，两者都不自动重发。现有收消息和回复订阅继续沿用。[实现与平台验证说明 / English](docs/outbound.md)。
 

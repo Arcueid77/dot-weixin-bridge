@@ -2,9 +2,9 @@
 
 ## 当前文档基线 / Current documentation baseline
 
-组件 0.7.1 使用固定 core 0.11.1，版本和源 SHA 以 `package.json`、`vendor/core-release.json` 及锁文件为准。Windows／Linux CI 已运行。2026-11-05 记录：本轮新交互待本人消息，原网关和订阅沿用；该维护部署的独立主动开关维持关闭。
+组件 0.10.0 与 core 0.15.0 已纳入 [DotBridge 0.11.0](https://github.com/Arcueid77/dot-bridge/blob/v0.11.0/components.lock.json)，Linux 和 Windows CI 通过。源码与构建包以 `package.json`、`vendor/core-release.json` 和锁文件为准。已有微信私聊往返记录。主动发送另查当前账号的上下文和开关。 0.11.0 已核对运行网关、订阅和附件参数，长文档与语音续读待真实私聊复测。
 
-Source documentation follows registered capabilities. Preserve reviewed artifacts and package documentation through the next normal release. Actual account acceptance remains separate.
+[DotBridge 0.11.0](https://github.com/Arcueid77/dot-bridge/blob/v0.11.0/components.lock.json) pins this provider at 0.10.0 and core at 0.15.0. Linux and Windows CI passed. See `package.json`, `vendor/core-release.json` and the lockfile for provenance. Weixin private chats have completed round trips. Check the account context and opt-in separately for outbound messages. The 0.11.0 gateway, subscription and attachment schema were checked on a running server. Long document and voice continuation still need live chat tests.
 
 
 The 0.6.0 owner-text path uses the existing bound account and fixed `sendmessage`
